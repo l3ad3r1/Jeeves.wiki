@@ -2,7 +2,7 @@
 
 ## Toolchain
 
-| | |
+| Component | Version / value |
 |---|---|
 | Gradle / AGP / Kotlin / KSP | 9.6.1 / 9.1.1 / 2.2.10 / 2.3.5 |
 | JDK | 21 — JetBrains Runtime (`JAVA_HOME=<Android Studio>/jbr`) |
