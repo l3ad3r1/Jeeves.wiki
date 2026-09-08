@@ -1,7 +1,7 @@
 # Known issues
 
 Authoritative list: [`docs/BUGS.md`](https://github.com/l3ad3r1/Jeeves/blob/master/docs/BUGS.md).
-Summary as of **v0.17.3**. Jeeves shares the `agent-core` engine with Hermes, so
+Summary as of **v1.0.3**. Jeeves shares the `agent-core` engine with Hermes, so
 most of these are engine issues that also have a Hermes tracker entry.
 
 ## Open bugs
@@ -16,7 +16,7 @@ most of these are engine issues that also have a Hermes tracker entry.
 
 | # | Title |
 |---|-------|
-| [Hermes #3](https://github.com/l3ad3r1/Hermes-Agent-Android/issues/3) | SHA-256 hash embeddings → real MiniLM model |
+| [Hermes #3](https://github.com/l3ad3r1/Hermes-Agent-Android/issues/3) | Ship the MiniLM model — implemented and bound, but its ONNX files are never downloaded, so it silently falls back to hash vectors |
 | [Hermes #4](https://github.com/l3ad3r1/Hermes-Agent-Android/issues/4) | Persistent vector store instead of in-memory |
 | [Hermes #5](https://github.com/l3ad3r1/Hermes-Agent-Android/issues/5) | Optional certificate pinning for fixed-provider users |
 | [Hermes #6](https://github.com/l3ad3r1/Hermes-Agent-Android/issues/6) | gRPC process isolation for plugins |
@@ -26,8 +26,13 @@ most of these are engine issues that also have a Hermes tracker entry.
 
 - The on-device model is a final fallback, not chosen ahead of an available cloud
   provider even for tool tasks.
-- Retrieval embeddings are hash vectors; the index is in-memory (rebuilt each
-  cold start).
+- **Embeddings work, but the model is not shipped.** `MiniLmEmbeddingService`
+  (ONNX Runtime, all-MiniLM-L6-v2 int8, 384-dim) is what DI binds. It reads
+  `model.onnx` and `vocab.txt` from `AI Models/embeddings/all-MiniLM-L6-v2` on
+  shared storage, and falls back to hash vectors **silently** when they are
+  absent. Nothing downloads them, so retrieval quality depends on whether those
+  files happen to be present, with no indication either way in the UI.
+- The vector index is in-memory and is rebuilt by re-embedding each cold start.
 - Screen automation / app launching stay interactive even in trusted background
   mode.
 - Shell and Termux always require biometric or device-PIN approval.
